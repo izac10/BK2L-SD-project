@@ -89,6 +89,7 @@ COORDINATION_MAP = {
     "football":       ("ucf",       "Fire_Eyes"),
     "weather":        ("wave",      "weather"),
     "next_game":      ("wave",      "next game"),
+    "selfie":         ("selfie",    "Fire_Eyes"),
     "idle":           (None,        "default"),
 }
 
@@ -260,10 +261,16 @@ class KnightroDemo:
                                     daemon=True,
                                 ).start()
 
-                time.sleep(0.01)
+                display = self._draw_overlay(frame, active_tracks)
+                cv2.imshow("Knightro Demo", display)
+
+                key = cv2.waitKey(1) & 0xFF
+                if key == ord('q'):
+                    break
 
         finally:
             cap.release()
+            cv2.destroyAllWindows()
             animate.home()
             gif_player.stop()
             print("[demo] Done. Go Knights!")
@@ -457,7 +464,7 @@ class KnightroDemo:
             wrong_guesses = set()
         MAX_GUESSES = 2
 
-        _do_moment("wake_word", speech_text=f"Hello! Are you {name}?", bell=False)
+        _do_moment("wake_word", speech_text=f"Hello! Are you {name}?")
         self._status_msg = f"Asking: Are you {name}?"
         time.sleep(0.5)
 
@@ -475,6 +482,14 @@ class KnightroDemo:
             self._status_msg = f"Greeting {name}"
             greeting = self._greet_known(name)
             _do_moment("known_person", speech_text=greeting)
+
+            # Special VIP message for the team who built Knightro!
+            VIP_NAMES = {"Angel", "Gabriel", "Mikel", "Clara", "Rebecca", "Reh becka"}
+            if name in VIP_NAMES:
+                tts.speak("I love you my favorite Knight! Thank you for updating me! "
+                        "You are one of the best students at UCF! "
+                        "Congratulations on your graduation by the way! Go Knights!")
+
             self._greeted[name] = time.time()
             self._listen_for_commands()
 
@@ -590,7 +605,16 @@ class KnightroDemo:
         print(f"[demo] Knightro says: {response}")
 
         # CHANT — only audio clip, no robot voice
-        if intent == "chant":
+        # DR GERBER EASTER EGG
+        if intent == "dr_gerber":
+            _do_moment("known_person",
+                       speech_text="Hello Doctor Gurrber! How is my favorite Computer Science Professor doing? Do you want me to hack a company for you?")
+
+        # SELFIE — selfie pose + fire eyes + say cheese!
+        elif intent == "selfie":
+            _do_moment("selfie", speech_text="Say cheese! Strike a pose!")
+
+        elif intent == "chant":
             gif_player.show("chant")
             animate.play("chant")
             audio_clips.play("chant")
@@ -653,6 +677,47 @@ class KnightroDemo:
             self._status_msg = "ACTIVE — Scanning..."
             self._recognized_tracks.clear()
             self._greeted.clear()
+
+
+    def _draw_overlay(self, frame, tracks):
+        """Draws status info on the camera feed."""
+        display = frame.copy()
+
+        for track in tracks:
+            box = track.bbox
+            if self._activated:
+                if hasattr(track, 'identity') and track.identity:
+                    color = (0, 199, 255)
+                    label = track.identity
+                elif hasattr(track, 'is_recognized') and track.is_recognized:
+                    color = (255, 255, 255)
+                    label = "Visitor"
+                else:
+                    color = (128, 128, 128)
+                    label = "Detecting..."
+            else:
+                color = (128, 128, 128)
+                label = ""
+
+            cv2.rectangle(display, (box.x, box.y), (box.x2, box.y2), color, 2)
+            if label:
+                cv2.putText(display, label, (box.x, max(0, box.y - 10)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+
+        bar_color = (0, 255, 0) if self._activated else (0, 165, 255)
+        cv2.putText(display, self._status_msg, (10, 25),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, bar_color, 2)
+
+        hw = f"ALL GOOD"
+        cv2.putText(display, hw, (10, 50),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4,
+                    (0, 255, 0) if _ANIMATE_AVAILABLE else (0, 0, 255), 1)
+
+        info = f"Enrolled: {self.recognizer.enrolled_count} | q=quit"
+        cv2.putText(display, info, (10, display.shape[0] - 15),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
+
+        return display
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────

@@ -64,6 +64,9 @@ try:
 except ImportError:
     _MATRIX_AVAILABLE = False
 
+# Force stub mode until LED matrix hardware is connected and configured
+_MATRIX_AVAILABLE = False
+
 
 # ── Internal state ────────────────────────────────────────────────────────────
 _current_gif  = None       # name of gif currently showing

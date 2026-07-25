@@ -5,6 +5,15 @@ later with a model-based classifier.
 """
 
 INTENT_KEYWORDS = {
+    "dr_gerber": [
+        "hello i'm doctor gerber",
+        "hello im doctor gerber", 
+        "i'm doctor gerber",
+        "im doctor gerber",
+        "doctor gerber",
+        "dr gerber",
+        "dr. gerber",
+    ],
     "identity": [
         "who are you",
         "what are you",
@@ -91,6 +100,15 @@ INTENT_KEYWORDS = {
         "hey",
         "good morning",
         "good afternoon",
+    ],
+    "selfie": [
+        "selfie",
+        "take a photo",
+        "take a picture",
+        "photo",
+        "picture",
+        "say cheese",
+        "pose",
     ],
 }
 

@@ -38,6 +38,18 @@ _BELL_PATH  = os.path.join(_TEMP_DIR, "knightro_bell.wav")
 
 _voice_cache = {}
 
+# Pronunciation fixes — maps real names to phonetic spellings
+# Add any name that the voice mispronounces!
+PRONUNCIATION_MAP = {
+    "Rebecca": "Reh becka",
+    "Gerber":  "Gurrber",
+}
+
+def _fix_pronunciation(text: str) -> str:
+    """Replaces words with phonetic versions before speaking."""
+    for word, phonetic in PRONUNCIATION_MAP.items():
+        text = text.replace(word, phonetic)
+    return text
 
 # ── Bell sound ────────────────────────────────────────────────────────────────
 
@@ -140,6 +152,9 @@ def speak(text: str, bell: bool = True) -> None:
     """
     if not text or not text.strip():
         return
+
+    # Fix pronunciation of names before speaking
+    text = _fix_pronunciation(text)
 
     print(f'[tts] Knightro says: "{text}"')
 

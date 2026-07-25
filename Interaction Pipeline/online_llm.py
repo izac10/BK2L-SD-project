@@ -14,6 +14,8 @@ Setup:
 """
 
 import os
+from ucf_buildings import get_relevant_buildings
+_BUILDINGS_AVAILABLE = True
 
 # Load our secret API key from the .env file
 try:
@@ -112,10 +114,8 @@ def handle_unknown_with_cloud(user_text: str) -> str | None:
         is_directions = _is_directions_question(user_text)
 
         if is_directions and _BUILDINGS_AVAILABLE:
-            # Directions question with building map available!
-            # Give the AI the full campus directory so it can answer accurately
-            print("[online_llm] Directions question detected — adding UCF building map!")
-            buildings_context = get_buildings_context()
+            print("[online_llm] Directions question detected — finding relevant buildings...")
+            buildings_context = get_relevant_buildings(user_text)
             system_prompt = DIRECTIONS_SYSTEM_PROMPT + "\n\n" + buildings_context
         else:
             # Regular question — just use the base personality
